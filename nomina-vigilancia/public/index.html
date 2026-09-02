@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nómina Vigilancia · Calculadora de quincena</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🛡️</text></svg>">
+</head>
+<body>
+<header class="principal">
+  <div class="marca">
+    <h1>🛡️ Nómina Vigilancia</h1>
+    <span>Calculadora de quincena para el sector de seguridad privada · Colombia</span>
+  </div>
+  <div class="tira-parametros" id="tira-parametros"></div>
+  <nav class="pestanas" id="pestanas">
+    <button data-vista="calculadora" class="activa">Calculadora</button>
+    <button data-vista="empleados">Empleados</button>
+    <button data-vista="parametros">Parámetros legales</button>
+    <button data-vista="festivos">Festivos</button>
+    <button data-vista="historial">Historial</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ CALCULADORA ============ -->
+  <section class="vista" id="vista-calculadora">
+    <div class="rejilla">
+      <div class="panel-entrada">
+        <div class="tarjeta">
+          <h2>Trabajador</h2>
+          <label for="sel-empleado">Empleado guardado</label>
+          <select id="sel-empleado"><option value="">— Datos manuales —</option></select>
+
+          <label for="in-nombre">Nombre</label>
+          <input id="in-nombre" placeholder="Nombre del trabajador">
+
+          <div class="fila">
+            <div>
+              <label for="in-documento">Documento</label>
+              <input id="in-documento" placeholder="C.C.">
+            </div>
+            <div>
+              <label for="sel-arl">Riesgo ARL</label>
+              <select id="sel-arl">
+                <option>I</option><option>II</option><option>III</option>
+                <option selected>IV</option><option>V</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="sel-cargo">Cargo</label>
+          <select id="sel-cargo"><option value="">— Sin especificar —</option></select>
+
+          <label for="in-salario">Salario base mensual (COP)</label>
+          <input id="in-salario" type="number" min="0" step="1000">
+          <p class="pista" id="pista-salario"></p>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Período</h2>
+          <div class="fila">
+            <div>
+              <label for="in-anio">Año</label>
+              <input id="in-anio" type="number" min="2020" max="2100">
+            </div>
+            <div>
+              <label for="sel-mes">Mes</label>
+              <select id="sel-mes"></select>
+            </div>
+          </div>
+          <label for="sel-quincena">Quincena</label>
+          <select id="sel-quincena">
+            <option value="1">Primera (1 al 15)</option>
+            <option value="2">Segunda (16 al fin de mes)</option>
+          </select>
+          <p class="pista">La quincena siempre se paga sobre 15 días (mes comercial de 30 días).</p>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Reglas de liquidación</h2>
+          <label for="sel-metodo">¿Cuándo una hora es extra?</label>
+          <select id="sel-metodo">
+            <option value="semanal">Al superar la jornada máxima semanal</option>
+            <option value="diaria">Al superar N horas en el turno</option>
+          </select>
+          <div id="bloque-horas-dia" hidden>
+            <label for="in-horas-dia">Horas ordinarias por turno</label>
+            <input id="in-horas-dia" type="number" min="1" max="24" step="0.5" value="8">
+          </div>
+          <label class="casilla"><input type="checkbox" id="chk-auxilio" checked> Pagar auxilio de transporte si aplica</label>
+          <label class="casilla"><input type="checkbox" id="chk-exonerado" checked> Empleador exonerado de aportes (art. 114-1 ET)</label>
+
+          <h3>Otros valores de la quincena</h3>
+          <label for="in-otros-sal">Otros devengados salariales</label>
+          <input id="in-otros-sal" type="number" min="0" step="1000" value="0">
+          <label for="in-otros-nosal">Otros devengados no salariales</label>
+          <input id="in-otros-nosal" type="number" min="0" step="1000" value="0">
+          <label for="in-deducciones">Otras deducciones (libranzas, embargos…)</label>
+          <input id="in-deducciones" type="number" min="0" step="1000" value="0">
+
+          <button class="primario" id="btn-calcular">Calcular quincena</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="tarjeta panel-entrada">
+          <h2>Programación de turnos</h2>
+          <div class="barra-herramientas">
+            <div>
+              <label for="sel-plantilla-rapida">Turno a aplicar</label>
+              <select id="sel-plantilla-rapida"></select>
+            </div>
+            <div>
+              <label for="sel-patron">Patrón</label>
+              <select id="sel-patron">
+                <option value="todos">Todos los días</option>
+                <option value="lv">Lunes a viernes</option>
+                <option value="finde">Sábados y domingos</option>
+                <option value="2x2">2 días trabajados x 2 de descanso</option>
+                <option value="3x3">3 días trabajados x 3 de descanso</option>
+                <option value="6x1">6 días trabajados x 1 de descanso</option>
+              </select>
+            </div>
+            <div style="flex:0 0 auto">
+              <button class="secundario" id="btn-aplicar-patron">Aplicar</button>
+              <button class="secundario" id="btn-limpiar">Limpiar</button>
+            </div>
+          </div>
+          <div class="programacion" id="programacion"></div>
+          <p class="pista" id="resumen-programacion"></p>
+        </div>
+
+        <div id="mensajes"></div>
+        <div id="resultado"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EMPLEADOS ============ -->
+  <section class="vista" id="vista-empleados" hidden>
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h2>Nuevo empleado</h2>
+        <form id="form-empleado">
+          <label for="emp-nombre">Nombre completo *</label>
+          <input id="emp-nombre" required>
+          <label for="emp-documento">Documento</label>
+          <input id="emp-documento">
+          <label for="emp-cargo">Cargo</label>
+          <select id="emp-cargo"></select>
+          <label for="emp-salario">Salario base mensual *</label>
+          <input id="emp-salario" type="number" min="0" step="1000" required>
+          <div class="fila">
+            <div>
+              <label for="emp-arl">Riesgo ARL</label>
+              <select id="emp-arl"><option>I</option><option>II</option><option>III</option><option selected>IV</option><option>V</option></select>
+            </div>
+            <div>
+              <label for="emp-metodo">Método de extras</label>
+              <select id="emp-metodo"><option value="semanal">Semanal</option><option value="diaria">Diaria</option></select>
+            </div>
+          </div>
+          <label for="emp-horas-dia">Horas ordinarias por turno</label>
+          <input id="emp-horas-dia" type="number" min="1" max="24" step="0.5" value="8">
+          <button class="primario" type="submit">Guardar empleado</button>
+        </form>
+      </div>
+      <div class="tarjeta">
+        <h2>Empleados registrados</h2>
+        <div id="tabla-empleados"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARÁMETROS ============ -->
+  <section class="vista" id="vista-parametros" hidden>
+    <div class="tarjeta">
+      <h2>Parámetros legales</h2>
+      <p class="pista">
+        Todo el cálculo sale de esta tabla. Cada parámetro tiene una vigencia, así que puedes dejar
+        cargado el valor viejo y el nuevo: la liquidación toma el que estaba vigente el día trabajado.
+        Cuando salga el decreto de salario mínimo, se edita aquí y la calculadora queda al día.
+      </p>
+      <div class="barra-herramientas">
+        <div>
+          <label for="param-fecha">Ver valores vigentes al</label>
+          <input id="param-fecha" type="date">
+        </div>
+        <div style="flex:0 0 auto"><button class="secundario" id="btn-nuevo-parametro">Agregar parámetro</button></div>
+      </div>
+      <div id="tabla-parametros"></div>
+    </div>
+    <div class="tarjeta" id="form-parametro-tarjeta" hidden>
+      <h2 id="titulo-form-parametro">Agregar parámetro</h2>
+      <form id="form-parametro">
+        <input type="hidden" id="par-id">
+        <div class="fila">
+          <div><label for="par-clave">Clave *</label><input id="par-clave" required></div>
+          <div><label for="par-valor">Valor *</label><input id="par-valor" type="number" step="any" required></div>
+        </div>
+        <div class="fila">
+          <div><label for="par-unidad">Unidad</label>
+            <select id="par-unidad">
+              <option value="COP">COP</option><option value="porcentaje">porcentaje (0.35 = 35%)</option>
+              <option value="horas">horas</option><option value="minutos_del_dia">minutos del día</option>
+              <option value="smlmv">smlmv</option><option value="numero">número</option>
+            </select>
+          </div>
+          <div><label for="par-desde">Vigente desde *</label><input id="par-desde" type="date" required></div>
+          <div><label for="par-hasta">Vigente hasta</label><input id="par-hasta" type="date"></div>
+        </div>
+        <label for="par-descripcion">Descripción</label>
+        <input id="par-descripcion">
+        <label for="par-fuente">Fuente normativa</label>
+        <input id="par-fuente" placeholder="Ej. Ley 2466 de 2025, art. 7">
+        <div class="acciones">
+          <button class="primario" type="submit" style="width:auto">Guardar</button>
+          <button class="secundario" type="button" id="btn-cancelar-parametro">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ FESTIVOS ============ -->
+  <section class="vista" id="vista-festivos" hidden>
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h2>Agregar festivo</h2>
+        <form id="form-festivo">
+          <label for="fes-fecha">Fecha *</label>
+          <input id="fes-fecha" type="date" required>
+          <label for="fes-nombre">Nombre *</label>
+          <input id="fes-nombre" required placeholder="Ej. Día de la Raza (trasladado)">
+          <button class="primario" type="submit">Agregar</button>
+        </form>
+        <p class="pista">
+          Los domingos ya se detectan solos. Aquí solo van los festivos de la Ley 51 de 1983
+          (Ley Emiliani) y los que decrete el Gobierno.
+        </p>
+      </div>
+      <div class="tarjeta">
+        <h2>Festivos cargados</h2>
+        <label for="fes-anio">Año</label>
+        <select id="fes-anio" style="max-width:160px"></select>
+        <div id="tabla-festivos"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORIAL ============ -->
+  <section class="vista" id="vista-historial" hidden>
+    <div class="tarjeta">
+      <h2>Liquidaciones guardadas</h2>
+      <div id="tabla-historial"></div>
+    </div>
+    <div id="detalle-historial"></div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

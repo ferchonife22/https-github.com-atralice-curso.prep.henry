@@ -1,0 +1,14 @@
+{
+  "name": "nomina-vigilancia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calculadora de nómina quincenal para el sector de vigilancia y seguridad privada en Colombia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "license": "MIT"
+}

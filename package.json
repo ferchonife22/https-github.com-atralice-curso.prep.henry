@@ -21,6 +21,10 @@
   "author": "Henry",
   "license": "ISC",
   "jest": {
-    "testURL": "http://localhost/"
+    "testURL": "http://localhost/",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/nomina-vigilancia/"
+    ]
   }
 }

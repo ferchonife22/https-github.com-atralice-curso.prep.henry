@@ -102,3 +102,6 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Base de datos local de la calculadora de nómina
+nomina-vigilancia/data/
