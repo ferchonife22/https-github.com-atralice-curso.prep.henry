@@ -2,8 +2,24 @@
 
 const path = require('path');
 const fs = require('fs');
-const { DatabaseSync } = require('node:sqlite');
 const { SEED } = require('./seed');
+
+// SQLite viene incorporado en Node desde la versión 22.5: no se instala nada.
+// Si la versión es anterior, el require falla con "Cannot find module", así que
+// lo traducimos a un mensaje que diga qué hacer.
+let DatabaseSync;
+try {
+  ({ DatabaseSync } = require('node:sqlite'));
+} catch (e) {
+  console.error(
+    `\n  Esta aplicación necesita Node.js 22.5 o superior (usa el SQLite incorporado, "node:sqlite").\n` +
+    `  Estás corriendo Node ${process.version}.\n\n` +
+    `  Actualiza Node y vuelve a intentar:\n` +
+    `    nvm install 22 && nvm use 22      (con nvm)\n` +
+    `    https://nodejs.org                (instalador oficial)\n`
+  );
+  process.exit(1);
+}
 
 const RUTA_POR_DEFECTO = path.join(__dirname, '..', 'data', 'nomina.db');
 
